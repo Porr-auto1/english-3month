@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 3: At the Office and Weekend Trip</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <main class="container stack">
+    <header class="stack-sm">
+      <div class="topbar">
+        <a href="index.html" class="btn btn-ghost">← กลับหน้าหลัก</a>
+        <span class="badge badge-new">Week 1 • Day 3 / 60 • จ. 28 ธ.ค. 2026</span>
+      </div>
+      <h1>At the Office and Weekend Trip</h1>
+      <p class="muted" style="margin:0;">อีเมลที่ทำงานและแพลนเที่ยวเชียงใหม่ • แตะคำไหนก็ได้เพื่อดูคำอ่าน คำแปล และฟังเสียง MP3 จริง</p>
+
+      <div class="card stack-sm">
+        <div class="topbar">
+          <strong style="font-size:13px;">🎧 ฟังทั้งบทความเพื่ออ่านตาม</strong>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="playAudio('full_norm.mp3','ทั้งบทความ (ปกติ)',null,1.0)">🔊 ปกติ</button>
+            <button type="button" class="btn" onclick="playAudio('full_slow.mp3','ทั้งบทความ (ช้า)',null,1.0)">🐢 ช้า</button>
+          </div>
+        </div>
+        <audio id="player" controls preload="none"></audio>
+        <div class="topbar muted" style="font-size:12px;">
+          <span id="now-playing">กดปุ่มเล่นหรือแตะคำใดก็ได้ในบทความ</span>
+          <span id="audio-status" class="hidden" style="color:var(--highlight-border);font-weight:600;"></span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="toggle-pron" class="btn btn-active" onclick="toggleLayer('pron')">✓ แสดงคำอ่านไทย</button>
+        <button type="button" id="toggle-trans" class="btn btn-active" onclick="toggleLayer('trans')">✓ แสดงคำแปลไทย</button>
+        <button type="button" id="toggle-full" class="btn btn-ghost" onclick="toggleFullBox()">ซ่อนบทความรวมด้านบน</button>
+      </div>
+    </header>
+
+    <div id="lookup-bar" class="lookup-bar">
+      <div id="lookup-empty" class="muted">👆 <strong>ลองแตะคำไหนก็ได้</strong> ในบทความเพื่อดูคำอ่านไทย + คำแปล + ฟังเสียงตรงนี้ครับ</div>
+      <div id="lookup-content" class="lookup-flex hidden">
+        <div>
+          <div class="btn-row" style="gap:6px;">
+            <span id="lu-word" class="lu-word"></span>
+            <span id="lu-badge" class="badge"></span>
+            <span id="lu-pron" class="muted"></span>
+          </div>
+          <div id="lu-meaning" class="lu-meaning"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="lu-play-btn" class="btn btn-primary">🔊 ฟัง</button>
+          <button type="button" id="lu-slow-btn" class="btn">🐢 ช้า</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="full-article-box" class="card">
+      <div class="muted" style="font-weight:600;text-transform:uppercase;font-size:12px;">อ่านรวดเดียวทั้งบท (แตะได้ทุกคำ)</div>
+      <p id="full-article-text" class="article-text"></p>
+    </section>
+
+    <section class="stack-sm">
+      <div class="topbar"><h2>อ่านทีละประโยค</h2><span class="muted">8 ประโยค</span></div>
+      <div id="sentence-list" class="stack-sm"></div>
+    </section>
+
+    <section class="stack-sm">
+      <h2>คำศัพท์ใหม่วันนี้ (9 คำ)</h2>
+      <div id="vocab-grid" class="grid-2"></div>
+    </section>
+
+    <section class="card stack-sm">
+      <h2>🔗 อ่านเสริม (ไม่ต้องเข้าแชท)</h2>
+      <div class="btn-row">
+        <a class="btn" href="https://learnenglish.britishcouncil.org/skills/reading/a1-reading" target="_blank" rel="noopener">📖 British Council A1</a>
+        <a class="btn" href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">🎧 BBC Learning English</a>
+      </div>
+    </section>
+
+    <footer class="footer-nav">
+      <a class="btn btn-ghost" href="day2.html">← Day 2</a>
+      <button type="button" id="mark-done-btn" class="btn btn-primary" onclick="toggleDone()">☐ กดบันทึกว่าเรียนจบ Day 3</button>
+      <a class="btn btn-ghost" href="index.html">หน้าหลัก →</a>
+    </footer>
+  </main>
+
+  <script>
+    window.LESSON_DATA = {
+      day: 3,
+      audioBase: "audio/day3",
+      vocab: ["office", "email", "send", "busy", "weekend", "trip", "hotel", "ticket", "excited"],
+      dict: {
+        today:      { display: "Today", pron: "ทู-เดย์", mean: "วันนี้", audio: "w_today.mp3" },
+        is:         { display: "is", pron: "อีส", mean: "เป็น / คือ", audio: "w_is.mp3" },
+        monday:     { display: "Monday", pron: "มัน-เดย์", mean: "วันจันทร์", audio: "w_monday.mp3" },
+        and:        { display: "and", pron: "แอนด์", mean: "และ", audio: "w_and.mp3" },
+        i:          { display: "I", pron: "ไอ", mean: "ฉัน / ผม", audio: "w_i.mp3" },
+        go:         { display: "go", pron: "โก", mean: "ไป", audio: "w_go.mp3" },
+        to:         { display: "to", pron: "ทู", mean: "ไปที่ / ถึง", audio: "w_to.mp3" },
+        the:        { display: "the", pron: "เดอะ", mean: "คำชี้เฉพาะ", audio: "w_the.mp3" },
+        office:     { display: "office", pron: "ออฟ-ฟิส", mean: "ออฟฟิศ / สำนักงาน", audio: "w_office.mp3", isNew: true },
+        first:      { display: "First", pron: "เฟิร์สท", mean: "อย่างแรก / ก่อนอื่น", audio: "w_first.mp3" },
+        read:       { display: "read", pron: "รีด", mean: "อ่าน", audio: "w_read.mp3" },
+        an:         { display: "an", pron: "แอน", mean: "หนึ่ง (นำหน้าเสียงสระ)", audio: "w_an.mp3" },
+        email:      { display: "email", pron: "อี-เมล", mean: "อีเมล / จดหมายอิเล็กทรอนิกส์", audio: "w_email.mp3", isNew: true },
+        from:       { display: "from", pron: "ฟรอม", mean: "จาก", audio: "w_from.mp3" },
+        my:         { display: "my", pron: "มาย", mean: "ของฉัน", audio: "w_my.mp3" },
+        team:       { display: "team", pron: "ทีม", mean: "ทีมงาน", audio: "w_team.mp3" },
+        send:       { display: "send", pron: "เซนด์", mean: "ส่ง", audio: "w_send.mp3", isNew: true },
+        a:          { display: "a", pron: "อะ", mean: "หนึ่ง", audio: "w_a.mp3" },
+        short:      { display: "short", pron: "ชอร์ท", mean: "สั้น", audio: "w_short.mp3" },
+        reply:      { display: "reply", pron: "รี-พลาย", mean: "คำตอบ / ตอบกลับ", audio: "w_reply.mp3" },
+        before:     { display: "before", pron: "บี-ฟอร์", mean: "ก่อน", audio: "w_before.mp3" },
+        noon:       { display: "noon", pron: "นูน", mean: "เที่ยงวัน", audio: "w_noon.mp3" },
+        work:       { display: "work", pron: "เวิร์ค", mean: "งาน", audio: "w_work.mp3" },
+        little:     { display: "little", pron: "ลิท-เทิล", mean: "เล็กน้อย (a little = นิดหน่อย)", audio: "w_little.mp3" },
+        busy:       { display: "busy", pron: "บิ-ซี่", mean: "ยุ่ง / มีงานเยอะ", audio: "w_busy.mp3", isNew: true },
+        this:       { display: "this", pron: "ดิส", mean: "นี้", audio: "w_this.mp3" },
+        week:       { display: "week", pron: "วีค", mean: "สัปดาห์", audio: "w_week.mp3" },
+        next:       { display: "Next", pron: "เน็กซ์ท", mean: "ถัดไป / หน้า", audio: "w_next.mp3" },
+        weekend:    { display: "weekend", pron: "วีค-เอ็นด์", mean: "สุดสัปดาห์ (เสาร์-อาทิตย์)", audio: "w_weekend.mp3", isNew: true },
+        plan:       { display: "plan", pron: "แพลน", mean: "วางแผน", audio: "w_plan.mp3" },
+        trip:       { display: "trip", pron: "ทริป", mean: "ทริป / การเดินทางท่องเที่ยว", audio: "w_trip.mp3", isNew: true },
+        "chiang mai": { display: "Chiang Mai", pron: "เชียง-ใหม่", mean: "จังหวัดเชียงใหม่", audio: "w_chiang_mai.mp3" },
+        book:       { display: "book", pron: "บุ๊ค", mean: "จอง (กริยา) / หนังสือ (นาม)", audio: "w_book.mp3" },
+        clean:      { display: "clean", pron: "คลีน", mean: "สะอาด", audio: "w_clean.mp3" },
+        hotel:      { display: "hotel", pron: "โฮ-เทล", mean: "โรงแรม", audio: "w_hotel.mp3", isNew: true },
+        near:       { display: "near", pron: "เนียร์", mean: "ใกล้", audio: "w_near.mp3" },
+        city:       { display: "city", pron: "ซิ-ตี้", mean: "เมือง / ตัวเมือง", audio: "w_city.mp3" },
+        buy:        { display: "buy", pron: "บาย", mean: "ซื้อ", audio: "w_buy.mp3" },
+        plane:      { display: "plane", pron: "เพลน", mean: "เครื่องบิน", audio: "w_plane.mp3" },
+        ticket:     { display: "ticket", pron: "ทิก-เก็ต", mean: "ตั๋ว", audio: "w_ticket.mp3", isNew: true },
+        on:         { display: "on", pron: "ออน", mean: "บน / ผ่าน", audio: "w_on.mp3" },
+        phone:      { display: "phone", pron: "โฟน", mean: "โทรศัพท์ / มือถือ", audio: "w_phone.mp3" },
+        feel:       { display: "feel", pron: "ฟีล", mean: "รู้สึก", audio: "w_feel.mp3" },
+        very:       { display: "very", pron: "เว-รี่", mean: "มาก", audio: "w_very.mp3" },
+        excited:    { display: "excited", pron: "เอ็ก-ไซ-ทิด", mean: "ตื่นเต้น / ดีใจ", audio: "w_excited.mp3", isNew: true },
+        about:      { display: "about", pron: "อะ-เบาท์", mean: "เกี่ยวกับ", audio: "w_about.mp3" }
+      },
+      sentences: [
+        { en: "Today is Monday, and I go to the [[office|office]].", pron: "ทู-เดย์ อีส มัน-เดย์ แอนด์ ไอ โก ทู ดิ ออฟ-ฟิส", th: "วันนี้เป็นวันจันทร์ และฉันไปที่ออฟฟิศ", words: ["office"] },
+        { en: "First, I read an [[email|email]] from my team.", pron: "เฟิร์สท ไอ รีด แอน อี-เมล ฟรอม มาย ทีม", th: "อย่างแรก ฉันอ่านอีเมลจากทีมของฉัน", words: ["email"] },
+        { en: "I [[send|send]] a short reply before noon.", pron: "ไอ เซนด์ อะ ชอร์ท รี-พลาย บี-ฟอร์ นูน", th: "ฉันส่งคำตอบสั้นๆ กลับไปก่อนเที่ยง", words: ["send"] },
+        { en: "My work is a little [[busy|busy]] this week.", pron: "มาย เวิร์ค อีส อะ ลิท-เทิล บิ-ซี่ ดิส วีค", th: "งานของฉันยุ่งนิดหน่อยสัปดาห์นี้", words: ["busy"] },
+        { en: "Next [[weekend|weekend]], I plan a [[trip|trip]] to [[chiang mai|Chiang Mai]].", pron: "เน็กซ์ท วีค-เอ็นด์ ไอ แพลน อะ ทริป ทู เชียง-ใหม่", th: "สุดสัปดาห์หน้า ฉันวางแผนไปเที่ยวเชียงใหม่", words: ["weekend", "trip"] },
+        { en: "I book a clean [[hotel|hotel]] near the city.", pron: "ไอ บุ๊ค อะ คลีน โฮ-เทล เนียร์ เดอะ ซิ-ตี้", th: "ฉันจองโรงแรมที่สะอาดใกล้ตัวเมือง", words: ["hotel"] },
+        { en: "I buy a plane [[ticket|ticket]] on my phone.", pron: "ไอ บาย อะ เพลน ทิก-เก็ต ออน มาย โฟน", th: "ฉันซื้อตั๋วเครื่องบินผ่านมือถือ", words: ["ticket"] },
+        { en: "I feel very [[excited|excited]] about this trip!", pron: "ไอ ฟีล เว-รี่ เอ็ก-ไซ-ทิด อะ-เบาท์ ดิส ทริป!", th: "ฉันรู้สึกตื่นเต้นมากกับทริปนี้!", words: ["excited"] }
+      ]
+    };
+  </script>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

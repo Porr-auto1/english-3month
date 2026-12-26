@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 1: Hello, I Am Por</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <main class="container stack">
+    <header class="stack-sm">
+      <div class="topbar">
+        <a href="index.html" class="btn btn-ghost">← กลับหน้าหลัก</a>
+        <span class="badge">Week 1 • Day 1 / 60</span>
+      </div>
+      <h1>Hello, I Am Por</h1>
+      <p class="muted" style="margin:0;">คำทักทายและการแนะนำตัว • แตะคำไหนก็ได้เพื่อดูคำอ่าน คำแปล และฟังเสียง MP3 จริง</p>
+
+      <div class="card stack-sm">
+        <div class="topbar">
+          <strong style="font-size:13px;">🎧 ฟังทั้งบทความเพื่ออ่านตาม</strong>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="playAudio('full_norm.mp3','ทั้งบทความ (ปกติ)',null,1.0)">🔊 ปกติ</button>
+            <button type="button" class="btn" onclick="playAudio('full_slow.mp3','ทั้งบทความ (ช้า)',null,1.0)">🐢 ช้า</button>
+          </div>
+        </div>
+        <audio id="player" controls preload="none"></audio>
+        <div class="topbar muted" style="font-size:12px;">
+          <span id="now-playing">กดปุ่มเล่นหรือแตะคำใดก็ได้ในบทความ</span>
+          <span id="audio-status" class="hidden" style="color:var(--highlight-border);font-weight:600;"></span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="toggle-pron" class="btn btn-active" onclick="toggleLayer('pron')">✓ แสดงคำอ่านไทย</button>
+        <button type="button" id="toggle-trans" class="btn btn-active" onclick="toggleLayer('trans')">✓ แสดงคำแปลไทย</button>
+        <button type="button" id="toggle-full" class="btn btn-ghost" onclick="toggleFullBox()">ซ่อนบทความรวมด้านบน</button>
+      </div>
+    </header>
+
+    <div id="lookup-bar" class="lookup-bar">
+      <div id="lookup-empty" class="muted">👆 <strong>ลองแตะคำไหนก็ได้</strong> ในบทความเพื่อดูคำอ่านไทย + คำแปล + ฟังเสียงตรงนี้ครับ</div>
+      <div id="lookup-content" class="lookup-flex hidden">
+        <div>
+          <div class="btn-row" style="gap:6px;">
+            <span id="lu-word" class="lu-word"></span>
+            <span id="lu-badge" class="badge"></span>
+            <span id="lu-pron" class="muted"></span>
+          </div>
+          <div id="lu-meaning" class="lu-meaning"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="lu-play-btn" class="btn btn-primary">🔊 ฟัง</button>
+          <button type="button" id="lu-slow-btn" class="btn">🐢 ช้า</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="full-article-box" class="card">
+      <div class="muted" style="font-weight:600;text-transform:uppercase;font-size:12px;">อ่านรวดเดียวทั้งบท (แตะได้ทุกคำ)</div>
+      <p id="full-article-text" class="article-text"></p>
+    </section>
+
+    <section class="stack-sm">
+      <div class="topbar"><h2>อ่านทีละประโยค</h2><span class="muted">6 ประโยค</span></div>
+      <div id="sentence-list" class="stack-sm"></div>
+    </section>
+
+    <section class="stack-sm">
+      <h2>คำศัพท์ใหม่วันนี้ (6 คำ)</h2>
+      <div id="vocab-grid" class="grid-2"></div>
+    </section>
+
+    <footer class="footer-nav">
+      <button type="button" id="mark-done-btn" class="btn btn-primary" onclick="toggleDone()">☐ กดบันทึกว่าเรียนจบ Day 1</button>
+      <a class="btn" href="day2.html">ไปต่อ Day 2 →</a>
+    </footer>
+  </main>
+
+  <script>
+    window.LESSON_DATA = {
+      day: 1,
+      audioBase: "audio/day1",
+      vocab: ["hello", "name", "from", "nice", "meet", "thank"],
+      dict: {
+        hello:    { display: "Hello", pron: "เฮล-โล่", mean: "สวัสดี", audio: "w_hello.mp3", isNew: true },
+        my:       { display: "my", pron: "มาย", mean: "ของฉัน", audio: "w_my.mp3" },
+        name:     { display: "name", pron: "เนม", mean: "ชื่อ", audio: "w_name.mp3", isNew: true },
+        is:       { display: "is", pron: "อีส", mean: "เป็น / อยู่ / คือ", audio: "w_is.mp3" },
+        por:      { display: "Por", pron: "ปอ", mean: "ปอ (ชื่อของคุณ)", audio: "w_por.mp3" },
+        i:        { display: "I", pron: "ไอ", mean: "ฉัน / ผม", audio: "w_i.mp3" },
+        am:       { display: "am", pron: "แอม", mean: "เป็น / อยู่ / คือ (ใช้กับ I)", audio: "w_am.mp3" },
+        from:     { display: "from", pron: "ฟรอม", mean: "จาก", audio: "w_from.mp3", isNew: true },
+        thailand: { display: "Thailand", pron: "ไทย-แลนด์", mean: "ประเทศไทย", audio: "w_thailand.mp3" },
+        nice:     { display: "nice", pron: "ไนซ์", mean: "ดี / ยินดี", audio: "w_nice.mp3", isNew: true },
+        to:       { display: "to", pron: "ทู", mean: "ถึง / ที่จะ", audio: "w_to.mp3" },
+        meet:     { display: "meet", pron: "มีท", mean: "พบ / เจอ / รู้จัก", audio: "w_meet.mp3", isNew: true },
+        you:      { display: "you", pron: "ยู", mean: "คุณ / เธอ", audio: "w_you.mp3" },
+        today:    { display: "today", pron: "ทู-เดย์", mean: "วันนี้", audio: "w_today.mp3" },
+        a:        { display: "a", pron: "อะ", mean: "หนึ่ง (คำนำหน้านาม)", audio: "w_a.mp3" },
+        good:     { display: "good", pron: "กู๊ด", mean: "ดี", audio: "w_good.mp3" },
+        day:      { display: "day", pron: "เดย์", mean: "วัน", audio: "w_day.mp3" },
+        thank:    { display: "thank", pron: "แธงก์", mean: "ขอบคุณ (thank you)", audio: "w_thank.mp3", isNew: true },
+        very:     { display: "very", pron: "เว-รี่", mean: "มาก", audio: "w_very.mp3" },
+        much:     { display: "much", pron: "มัช", mean: "มาก (thank you very much)", audio: "w_much.mp3" },
+        see:      { display: "see", pron: "ซี", mean: "เห็น / พบ", audio: "w_see.mp3" },
+        tomorrow: { display: "tomorrow", pron: "ทู-มอร์-โร่", mean: "พรุ่งนี้", audio: "w_tomorrow.mp3" }
+      },
+      sentences: [
+        { en: "[[hello|Hello]]! My [[name|name]] is Por.", pron: "เฮล-โล่! มาย เนม อีส ปอ", th: "สวัสดี! ฉันชื่อปอ", words: ["hello", "name"] },
+        { en: "I am [[from|from]] Thailand.", pron: "ไอ แอม ฟรอม ไทย-แลนด์", th: "ฉันมาจากประเทศไทย", words: ["from"] },
+        { en: "[[nice|Nice]] to [[meet|meet]] you!", pron: "ไนซ์ ทู มีท ยู!", th: "ยินดีที่ได้รู้จัก!", words: ["nice", "meet"] },
+        { en: "Today is a good day.", pron: "ทู-เดย์ อีส อะ กู๊ด เดย์", th: "วันนี้เป็นวันที่ดี", words: [] },
+        { en: "[[thank|Thank]] you very much.", pron: "แธงก์ ยู เว-รี่ มัช", th: "ขอบคุณมากครับ", words: ["thank"] },
+        { en: "See you tomorrow!", pron: "ซี ยู ทู-มอร์-โร่!", th: "เจอกันพรุ่งนี้นะ!", words: [] }
+      ]
+    };
+  </script>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

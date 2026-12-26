@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 2: My First Day Working Online</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <main class="container stack">
+    <header class="stack-sm">
+      <div class="topbar">
+        <a href="index.html" class="btn btn-ghost">← กลับหน้าหลัก</a>
+        <span class="badge">Week 1 • Day 2 / 60</span>
+      </div>
+      <h1>My First Day Working Online</h1>
+      <p class="muted" style="margin:0;">กิจวัตรเช้าและทำงานออนไลน์ • แตะคำไหนก็ได้เพื่อดูคำอ่าน คำแปล และฟังเสียง MP3 จริง</p>
+
+      <div class="card stack-sm">
+        <div class="topbar">
+          <strong style="font-size:13px;">🎧 ฟังทั้งบทความเพื่ออ่านตาม</strong>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="playAudio('full_norm.mp3','ทั้งบทความ (ปกติ)',null,1.0)">🔊 ปกติ</button>
+            <button type="button" class="btn" onclick="playAudio('full_slow.mp3','ทั้งบทความ (ช้า)',null,1.0)">🐢 ช้า</button>
+          </div>
+        </div>
+        <audio id="player" controls preload="none"></audio>
+        <div class="topbar muted" style="font-size:12px;">
+          <span id="now-playing">กดปุ่มเล่นหรือแตะคำใดก็ได้ในบทความ</span>
+          <span id="audio-status" class="hidden" style="color:var(--highlight-border);font-weight:600;"></span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="toggle-pron" class="btn btn-active" onclick="toggleLayer('pron')">✓ แสดงคำอ่านไทย</button>
+        <button type="button" id="toggle-trans" class="btn btn-active" onclick="toggleLayer('trans')">✓ แสดงคำแปลไทย</button>
+        <button type="button" id="toggle-full" class="btn btn-ghost" onclick="toggleFullBox()">ซ่อนบทความรวมด้านบน</button>
+      </div>
+    </header>
+
+    <div id="lookup-bar" class="lookup-bar">
+      <div id="lookup-empty" class="muted">👆 <strong>ลองแตะคำไหนก็ได้</strong> ในบทความเพื่อดูคำอ่านไทย + คำแปล + ฟังเสียงตรงนี้ครับ</div>
+      <div id="lookup-content" class="lookup-flex hidden">
+        <div>
+          <div class="btn-row" style="gap:6px;">
+            <span id="lu-word" class="lu-word"></span>
+            <span id="lu-badge" class="badge"></span>
+            <span id="lu-pron" class="muted"></span>
+          </div>
+          <div id="lu-meaning" class="lu-meaning"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="lu-play-btn" class="btn btn-primary">🔊 ฟัง</button>
+          <button type="button" id="lu-slow-btn" class="btn">🐢 ช้า</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="full-article-box" class="card">
+      <div class="muted" style="font-weight:600;text-transform:uppercase;font-size:12px;">อ่านรวดเดียวทั้งบท (แตะได้ทุกคำ)</div>
+      <p id="full-article-text" class="article-text"></p>
+    </section>
+
+    <section class="stack-sm">
+      <div class="topbar"><h2>อ่านทีละประโยค</h2><span class="muted">8 ประโยค</span></div>
+      <div id="sentence-list" class="stack-sm"></div>
+    </section>
+
+    <section class="stack-sm">
+      <h2>คำศัพท์ใหม่วันนี้ (10 คำ)</h2>
+      <div id="vocab-grid" class="grid-2"></div>
+    </section>
+
+    <footer class="footer-nav">
+      <a class="btn btn-ghost" href="day1.html">← Day 1</a>
+      <button type="button" id="mark-done-btn" class="btn btn-primary" onclick="toggleDone()">☐ กดบันทึกว่าเรียนจบ Day 2</button>
+      <a class="btn" href="day3.html">ไปต่อ Day 3 →</a>
+    </footer>
+  </main>
+
+  <script>
+    window.LESSON_DATA = {
+      day: 2,
+      audioBase: "audio/day2",
+      vocab: ["live in", "morning", "wake up", "coffee", "start", "friend", "asks", "smile", "learn", "practice"],
+      dict: {
+        hello:    { display: "Hello", pron: "เฮล-โล่", mean: "สวัสดี", audio: "w_hello.mp3" },
+        my:       { display: "my", pron: "มาย", mean: "ของฉัน", audio: "w_my.mp3" },
+        name:     { display: "name", pron: "เนม", mean: "ชื่อ", audio: "w_name.mp3" },
+        is:       { display: "is", pron: "อีส", mean: "เป็น / อยู่ / คือ", audio: "w_is.mp3" },
+        por:      { display: "Por", pron: "ปอ", mean: "ปอ", audio: "w_por.mp3" },
+        and:      { display: "and", pron: "แอนด์", mean: "และ", audio: "w_and.mp3" },
+        i:        { display: "I", pron: "ไอ", mean: "ฉัน / ผม", audio: "w_i.mp3" },
+        live:     { display: "live", pron: "ลิฟ", mean: "อาศัยอยู่", audio: "w_live.mp3" },
+        in:       { display: "in", pron: "อิน", mean: "ใน / ที่", audio: "w_in.mp3" },
+        "live in":{ display: "live in", pron: "ลิฟ อิน", mean: "อาศัยอยู่ที่", audio: "w_live_in.mp3", isNew: true },
+        thailand: { display: "Thailand", pron: "ไทย-แลนด์", mean: "ประเทศไทย", audio: "w_thailand.mp3" },
+        every:    { display: "every", pron: "เอฟ-วรี", mean: "ทุกๆ", audio: "w_every.mp3" },
+        morning:  { display: "morning", pron: "มอร์-นิง", mean: "ตอนเช้า", audio: "w_morning.mp3", isNew: true },
+        wake:     { display: "wake", pron: "เวค", mean: "ตื่น", audio: "w_wake.mp3" },
+        up:       { display: "up", pron: "อัพ", mean: "ขึ้น", audio: "w_up.mp3" },
+        "wake up":{ display: "wake up", pron: "เวค อัพ", mean: "ตื่นนอน", audio: "w_wake_up.mp3", isNew: true },
+        early:    { display: "early", pron: "เออร์-ลี่", mean: "แต่เช้า / เร็ว", audio: "w_early.mp3" },
+        drink:    { display: "drink", pron: "ดริงก์", mean: "ดื่ม", audio: "w_drink.mp3" },
+        a:        { display: "a", pron: "อะ", mean: "หนึ่ง", audio: "w_a.mp3" },
+        cup:      { display: "cup", pron: "คัพ", mean: "แก้ว / ถ้วย", audio: "w_cup.mp3" },
+        of:       { display: "of", pron: "ออฟ", mean: "ของ", audio: "w_of.mp3" },
+        coffee:   { display: "coffee", pron: "คอฟ-ฟี่", mean: "กาแฟ", audio: "w_coffee.mp3", isNew: true },
+        then:     { display: "then", pron: "เด็น", mean: "จากนั้น", audio: "w_then.mp3" },
+        start:    { display: "start", pron: "สตาร์ท", mean: "เริ่มต้น", audio: "w_start.mp3", isNew: true },
+        work:     { display: "work", pron: "เวิร์ค", mean: "งาน / ทำงาน", audio: "w_work.mp3" },
+        on:       { display: "on", pron: "ออน", mean: "บน / ทาง", audio: "w_on.mp3" },
+        the:      { display: "the", pron: "เดอะ", mean: "คำชี้เฉพาะ", audio: "w_the.mp3" },
+        computer: { display: "computer", pron: "คอม-พิว-เทอร์", mean: "คอมพิวเตอร์", audio: "w_computer.mp3" },
+        today:    { display: "today", pron: "ทู-เดย์", mean: "วันนี้", audio: "w_today.mp3" },
+        meet:     { display: "meet", pron: "มีท", mean: "พบ / เจอ", audio: "w_meet.mp3" },
+        new:      { display: "new", pron: "นิว", mean: "ใหม่", audio: "w_new.mp3" },
+        friend:   { display: "friend", pron: "เฟรนด์", mean: "เพื่อน", audio: "w_friend.mp3", isNew: true },
+        from:     { display: "from", pron: "ฟรอม", mean: "จาก", audio: "w_from.mp3" },
+        london:   { display: "London", pron: "ลอน-ดอน", mean: "กรุงลอนดอน", audio: "w_london.mp3" },
+        online:   { display: "online", pron: "ออน-ไลน์", mean: "ออนไลน์", audio: "w_online.mp3" },
+        she:      { display: "she", pron: "ชี", mean: "เธอ (ผู้หญิง)", audio: "w_she.mp3" },
+        asks:     { display: "asks", pron: "อาสก์ส", mean: "ถาม (มาจาก ask)", audio: "w_asks.mp3", isNew: true },
+        me:       { display: "me", pron: "มี", mean: "ฉัน (รูปกรรม)", audio: "w_me.mp3" },
+        how:      { display: "how", pron: "ฮาว", mean: "อย่างไร", audio: "w_how.mp3" },
+        are:      { display: "are", pron: "อาร์", mean: "เป็น / อยู่ / คือ", audio: "w_are.mp3" },
+        you:      { display: "you", pron: "ยู", mean: "คุณ", audio: "w_you.mp3" },
+        where:    { display: "where", pron: "แวร์", mean: "ที่ไหน", audio: "w_where.mp3" },
+        smile:    { display: "smile", pron: "สไมล์", mean: "ยิ้ม", audio: "w_smile.mp3", isNew: true },
+        say:      { display: "say", pron: "เซย์", mean: "พูด / กล่าว", audio: "w_say.mp3" },
+        "i'm":    { display: "I'm", pron: "ไอม์", mean: "ฉันเป็น / ฉันอยู่ (I am)", audio: "w_i_m.mp3" },
+        fine:     { display: "fine", pron: "ไฟน์", mean: "สบายดี", audio: "w_fine.mp3" },
+        thank:    { display: "thank", pron: "แธงก์", mean: "ขอบคุณ", audio: "w_thank.mp3" },
+        nice:     { display: "nice", pron: "ไนซ์", mean: "ดี / ยินดี", audio: "w_nice.mp3" },
+        to:       { display: "to", pron: "ทู", mean: "ถึง / ที่จะ", audio: "w_to.mp3" },
+        we:       { display: "we", pron: "วี", mean: "พวกเรา", audio: "w_we.mp3" },
+        talk:     { display: "talk", pron: "ทอล์ค", mean: "คุย / สนทนา", audio: "w_talk.mp3" },
+        for:      { display: "for", pron: "ฟอร์", mean: "เป็นเวลา / สำหรับ", audio: "w_for.mp3" },
+        ten:      { display: "ten", pron: "เท็น", mean: "สิบ (10)", audio: "w_ten.mp3" },
+        minutes:  { display: "minutes", pron: "มิ-นิทส์", mean: "นาที", audio: "w_minutes.mp3" },
+        learn:    { display: "learn", pron: "เลิร์น", mean: "เรียนรู้", audio: "w_learn.mp3", isNew: true },
+        many:     { display: "many", pron: "เม-นี่", mean: "หลาย / มาก", audio: "w_many.mp3" },
+        words:    { display: "words", pron: "เวิร์ดส์", mean: "คำศัพท์หลายคำ", audio: "w_words.mp3" },
+        learning: { display: "learning", pron: "เลิร์น-นิง", mean: "การเรียนรู้", audio: "w_learning.mp3" },
+        english:  { display: "English", pron: "อิง-ลิช", mean: "ภาษาอังกฤษ", audio: "w_english.mp3" },
+        fun:      { display: "fun", pron: "ฟัน", mean: "สนุก", audio: "w_fun.mp3" },
+        when:     { display: "when", pron: "เว็น", mean: "เมื่อ", audio: "w_when.mp3" },
+        practice: { display: "practice", pron: "แพรค-ทิส", mean: "ฝึกฝน", audio: "w_practice.mp3", isNew: true },
+        day:      { display: "day", pron: "เดย์", mean: "วัน", audio: "w_day.mp3" }
+      },
+      sentences: [
+        { en: "Hello! My name is Por, and I [[live in|live in]] Thailand.", pron: "เฮล-โล่! มาย เนม อีส ปอ แอนด์ ไอ ลิฟ อิน ไทย-แลนด์", th: "สวัสดี! ฉันชื่อปอ และฉันอาศัยอยู่ที่ประเทศไทย", words: ["live in"] },
+        { en: "Every [[morning|morning]], I [[wake up|wake up]] early and drink a cup of [[coffee|coffee]].", pron: "เอฟ-วรี มอร์-นิง ไอ เวค อัพ เออร์-ลี่ แอนด์ ดริงก์ อะ คัพ ออฟ คอฟ-ฟี่", th: "ทุกเช้า ฉันตื่นนอนแต่เช้าและดื่มกาแฟหนึ่งแก้ว", words: ["morning", "wake up", "coffee"] },
+        { en: "Then I [[start|start]] my work on the computer.", pron: "เด็น ไอ สตาร์ท มาย เวิร์ค ออน เดอะ คอม-พิว-เทอร์", th: "จากนั้นฉันก็เริ่มทำงานบนคอมพิวเตอร์", words: ["start"] },
+        { en: "Today, I meet a new [[friend|friend]] from London online.", pron: "ทู-เดย์ ไอ มีท อะ นิว เฟรนด์ ฟรอม ลอน-ดอน ออน-ไลน์", th: "วันนี้ ฉันได้เจอเพื่อนใหม่จากลอนดอนทางออนไลน์", words: ["friend"] },
+        { en: "She [[asks|asks]] me, \"How are you? Where are you from?\"", pron: "ชี อาสก์ส มี \"ฮาว อาร์ ยู? แวร์ อาร์ ยู ฟรอม?\"", th: "เธอถามฉันว่า \"คุณสบายดีไหม? คุณมาจากที่ไหน?\"", words: ["asks"] },
+        { en: "I [[smile|smile]] and say, \"I'm fine, thank you! Nice to meet you.\"", pron: "ไอ สไมล์ แอนด์ เซย์ \"ไอม์ ไฟน์ แธงก์ ยู! ไนซ์ ทู มีท ยู\"", th: "ฉันยิ้มแล้วตอบว่า \"สบายดี ขอบคุณครับ! ยินดีที่ได้รู้จัก\"", words: ["smile"] },
+        { en: "We talk for ten minutes, and I [[learn|learn]] many new words.", pron: "วี ทอล์ค ฟอร์ เท็น มิ-นิทส์ แอนด์ ไอ เลิร์น เม-นี่ นิว เวิร์ดส์", th: "เราคุยกันสิบนาที และฉันก็ได้เรียนรู้คำศัพท์ใหม่หลายคำ", words: ["learn"] },
+        { en: "Learning English is fun when I [[practice|practice]] every day!", pron: "เลิร์น-นิง อิง-ลิช อีส ฟัน เว็น ไอ แพรค-ทิส เอฟ-วรี เดย์!", th: "การเรียนภาษาอังกฤษสนุกมากเมื่อฉันฝึกฝนทุกวัน!", words: ["practice"] }
+      ]
+    };
+  </script>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>
